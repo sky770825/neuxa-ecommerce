@@ -1,0 +1,1416 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NEUXA 商店 — 質感生活選物</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <style>
+    /* ===== CSS RESET & VARIABLES ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --color-primary: #1a1a2e;
+      --color-primary-hover: #252542;
+      --color-on-primary: #ffffff;
+
+      --color-accent: #e94560;
+      --color-accent-hover: #d63850;
+      --color-on-accent: #ffffff;
+
+      --color-canvas: #f4f4f8;
+      --color-surface: #ffffff;
+      --color-surface-elevated: #ffffff;
+      --color-surface-dark: #1a1a2e;
+
+      --color-ink: #1a1a2e;
+      --color-ink-secondary: #4a4a6a;
+      --color-muted: #8888a0;
+
+      --color-hairline: #e0e0ea;
+      --color-border: #d0d0e0;
+
+      --color-success: #16a34a;
+      --color-error: #dc2626;
+
+      --shadow-sm: 0 1px 4px rgba(0,0,0,0.06);
+      --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+      --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+      --shadow-xl: 0 16px 48px rgba(0,0,0,0.14);
+
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+      --radius-full: 9999px;
+
+      --font-family: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+
+      --header-height: 64px;
+      --cart-width: 420px;
+      --max-width: 1280px;
+      --transition: 0.25s ease;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font-family);
+      font-size: 15px;
+      font-weight: 400;
+      line-height: 1.6;
+      background: var(--color-canvas);
+      color: var(--color-ink);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* ===== HEADER ===== */
+    .header {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--color-surface-dark);
+      color: var(--color-on-primary);
+      height: var(--header-height);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 24px;
+      box-shadow: 0 2px 16px rgba(0,0,0,0.2);
+    }
+    .header-logo {
+      font-size: 1.5rem; font-weight: 700; letter-spacing: 2px;
+      cursor: pointer; user-select: none;
+    }
+    .header-logo span { color: var(--color-accent); }
+    .header-actions { display: flex; align-items: center; gap: 16px; }
+    .cart-btn {
+      position: relative;
+      background: none; border: none; color: var(--color-on-primary);
+      font-size: 1.4rem; cursor: pointer; padding: 8px;
+      transition: color var(--transition);
+    }
+    .cart-btn:hover { color: var(--color-accent); }
+    .cart-badge {
+      position: absolute; top: 0; right: 0;
+      background: var(--color-accent); color: var(--color-on-accent);
+      font-size: 0.7rem; font-weight: 700;
+      width: 20px; height: 20px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      transform: translate(25%, -25%);
+      transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .cart-badge.pulse { transform: translate(25%, -25%) scale(1.3); }
+
+    /* ===== CATEGORY FILTERS ===== */
+    .category-bar {
+      background: var(--color-surface);
+      border-bottom: 1px solid var(--color-hairline);
+      padding: 0 24px;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    .category-bar::-webkit-scrollbar { display: none; }
+    .category-list {
+      display: flex; gap: 8px;
+      max-width: var(--max-width); margin: 0 auto;
+      padding: 14px 0;
+    }
+    .category-btn {
+      flex-shrink: 0;
+      padding: 8px 22px; border-radius: var(--radius-full);
+      border: 1.5px solid var(--color-border);
+      background: var(--color-surface); color: var(--color-ink-secondary);
+      font-family: var(--font-family); font-size: 0.9rem; font-weight: 500;
+      cursor: pointer; transition: all var(--transition);
+      white-space: nowrap;
+    }
+    .category-btn:hover {
+      border-color: var(--color-primary);
+      color: var(--color-primary);
+    }
+    .category-btn.active {
+      background: var(--color-primary); color: var(--color-on-primary);
+      border-color: var(--color-primary);
+    }
+
+    /* ===== PRODUCT GRID ===== */
+    .main-container {
+      max-width: var(--max-width); margin: 0 auto; padding: 28px 24px;
+    }
+    .section-title {
+      font-size: 1.15rem; font-weight: 700; margin-bottom: 20px;
+      display: flex; align-items: center; gap: 8px;
+      color: var(--color-ink);
+    }
+    .section-title::after {
+      content: ''; flex: 1; height: 1px;
+      background: var(--color-hairline);
+    }
+    .product-count {
+      color: var(--color-muted); font-weight: 400; font-size: 0.9rem;
+    }
+
+    .product-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+
+    .product-card {
+      background: var(--color-surface);
+      border-radius: var(--radius-lg);
+      overflow: hidden; cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      border: 1px solid transparent;
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                  box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                  border-color 0.3s ease;
+    }
+    .product-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow-md);
+      border-color: var(--color-hairline);
+    }
+    .product-img {
+      width: 100%; aspect-ratio: 1 / 1;
+      background: linear-gradient(135deg, #e8e8f0 0%, #d5d5e5 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; color: var(--color-border);
+      position: relative; overflow: hidden;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    }
+    .product-img img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .product-img .img-text {
+      font-size: 1.2rem; font-weight: 700; color: var(--color-ink-secondary);
+      opacity: 0.6; text-align: center; padding: 16px;
+    }
+    .product-tag {
+      position: absolute; top: 12px; left: 12px;
+      background: var(--color-accent); color: var(--color-on-accent);
+      font-size: 0.7rem; font-weight: 700; padding: 4px 10px;
+      border-radius: var(--radius-full); letter-spacing: 0.5px;
+    }
+    .product-info { padding: 16px; display: flex; flex-direction: column; gap: 4px; }
+    .product-category {
+      font-size: 0.75rem; color: var(--color-muted);
+      text-transform: uppercase; letter-spacing: 1px;
+    }
+    .product-name {
+      font-size: 16px; font-weight: 600; line-height: 1.4;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+      overflow: hidden; color: var(--color-ink);
+    }
+    .product-price {
+      font-size: 18px; font-weight: 700; color: var(--color-accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .product-price .original {
+      font-size: 13px; color: var(--color-muted);
+      text-decoration: line-through; font-weight: 400; margin-left: 6px;
+      font-variant-numeric: tabular-nums;
+    }
+    .add-to-cart-btn {
+      width: 100%; margin-top: 8px; padding: 10px 0;
+      background: var(--color-primary); color: var(--color-on-primary);
+      border: none; border-radius: var(--radius-sm);
+      font-family: var(--font-family); font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; transition: background var(--transition), transform 0.15s ease;
+      display: flex; align-items: center; justify-content: center; gap: 6px;
+    }
+    .add-to-cart-btn:hover {
+      background: var(--color-primary-hover);
+      transform: scale(1.02);
+    }
+    .add-to-cart-btn:active { transform: scale(0.98); }
+    .add-to-cart-btn.in-cart {
+      background: var(--color-success);
+    }
+    .add-to-cart-btn.in-cart:hover { background: #158a3d; }
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center; padding: 60px 20px;
+      color: var(--color-muted);
+    }
+    .empty-state i { font-size: 3rem; margin-bottom: 16px; display: block; }
+
+    /* ===== OVERLAY / BACKDROP ===== */
+    .overlay {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.5);
+      z-index: 200; opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+    .overlay.active { opacity: 1; pointer-events: auto; }
+
+    /* ===== CART SIDEBAR ===== */
+    .cart-sidebar {
+      position: fixed; top: 0; right: 0; z-index: 300;
+      width: var(--cart-width); max-width: 100vw; height: 100vh;
+      background: var(--color-surface);
+      box-shadow: var(--shadow-xl);
+      border-radius: var(--radius-xl) 0 0 var(--radius-xl);
+      display: flex; flex-direction: column;
+      transform: translateX(100%);
+      transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .cart-sidebar.active { transform: translateX(0); }
+    .cart-header {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 20px 24px;
+      border-bottom: 1px solid var(--color-hairline);
+      flex-shrink: 0;
+    }
+    .cart-header h2 { font-size: 1.2rem; font-weight: 700; color: var(--color-ink); }
+    .cart-close {
+      background: none; border: none; font-size: 1.3rem;
+      cursor: pointer; color: var(--color-muted);
+      transition: color var(--transition);
+    }
+    .cart-close:hover { color: var(--color-ink); }
+    .cart-items {
+      flex: 1; overflow-y: auto; padding: 16px 24px;
+    }
+    .cart-empty {
+      text-align: center; padding: 60px 20px; color: var(--color-muted);
+    }
+    .cart-empty i { font-size: 3rem; margin-bottom: 16px; display: block; }
+    .cart-empty p { margin-bottom: 16px; }
+    .cart-empty .browse-btn {
+      padding: 10px 24px; background: var(--color-primary); color: var(--color-on-primary);
+      border: none; border-radius: var(--radius-full); font-family: var(--font-family);
+      font-size: 0.9rem; cursor: pointer; transition: background var(--transition);
+    }
+    .cart-empty .browse-btn:hover { background: var(--color-primary-hover); }
+    .cart-item {
+      display: flex; gap: 14px; padding: 14px 0;
+      border-bottom: 1px solid var(--color-hairline);
+      animation: fadeIn 0.3s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+    .cart-item-img {
+      width: 72px; height: 72px; border-radius: var(--radius-sm);
+      background: linear-gradient(135deg, #e8e8f0, #d5d5e5);
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center;
+      font-weight: 700; color: var(--color-ink-secondary);
+      opacity: 0.5; font-size: 0.75rem;
+    }
+    .cart-item-details { flex: 1; min-width: 0; }
+    .cart-item-name { font-weight: 600; font-size: 0.9rem; margin-bottom: 4px; color: var(--color-ink); }
+    .cart-item-price { color: var(--color-accent); font-weight: 700; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+    .cart-item-actions {
+      display: flex; align-items: center; gap: 10px; margin-top: 8px;
+    }
+    .qty-control {
+      display: flex; align-items: center;
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-sm); overflow: hidden;
+    }
+    .qty-btn {
+      width: 32px; height: 32px; border: none;
+      background: var(--color-canvas);
+      cursor: pointer; font-size: 1rem; font-weight: 600;
+      transition: background var(--transition); color: var(--color-ink);
+      display: flex; align-items: center; justify-content: center;
+    }
+    .qty-btn:hover { background: var(--color-hairline); }
+    .qty-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .qty-value {
+      width: 36px; text-align: center; font-weight: 600;
+      font-size: 0.9rem; user-select: none;
+    }
+    .remove-btn {
+      background: none; border: none; color: var(--color-muted);
+      cursor: pointer; font-size: 0.85rem; transition: color var(--transition);
+      padding: 4px;
+    }
+    .remove-btn:hover { color: var(--color-error); }
+    .cart-footer {
+      border-top: 1px solid var(--color-hairline);
+      padding: 20px 24px;
+      flex-shrink: 0;
+      background: var(--color-canvas);
+      border-radius: 0 0 0 var(--radius-xl);
+    }
+    .cart-summary {
+      display: flex; justify-content: space-between; margin-bottom: 6px;
+      font-size: 0.9rem; color: var(--color-ink-secondary);
+    }
+    .cart-summary.total {
+      font-size: 1.15rem; font-weight: 700; margin-top: 8px; padding-top: 8px;
+      border-top: 1px dashed var(--color-border);
+      color: var(--color-ink);
+    }
+    .cart-summary.total .amount { color: var(--color-accent); font-variant-numeric: tabular-nums; }
+    .checkout-btn {
+      width: 100%; margin-top: 16px; padding: 14px 0;
+      background: var(--color-accent); color: var(--color-on-accent);
+      border: none; border-radius: var(--radius-sm);
+      font-family: var(--font-family); font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: background var(--transition), transform 0.15s ease;
+    }
+    .checkout-btn:hover { background: var(--color-accent-hover); transform: scale(1.01); }
+    .checkout-btn:active { transform: scale(0.99); }
+    .checkout-btn:disabled { background: var(--color-border); cursor: not-allowed; transform: none; }
+
+    /* ===== PRODUCT DETAIL MODAL ===== */
+    .detail-modal {
+      position: fixed; inset: 0; z-index: 400;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 24px;
+    }
+    .detail-modal.active { opacity: 1; pointer-events: auto; }
+    .detail-backdrop {
+      position: absolute; inset: 0; background: rgba(0,0,0,0.55);
+    }
+    .detail-content {
+      position: relative; background: var(--color-surface);
+      border-radius: var(--radius-lg);
+      max-width: 720px; width: 100%; max-height: 90vh; overflow-y: auto;
+      box-shadow: var(--shadow-xl);
+      display: flex; flex-direction: column;
+      animation: slideUp 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    @keyframes slideUp { from { opacity: 0; transform: translateY(40px); } to { opacity: 1; transform: translateY(0); } }
+    .detail-close {
+      position: absolute; top: 16px; right: 16px; z-index: 10;
+      background: var(--color-surface); border: none; width: 36px; height: 36px;
+      border-radius: 50%; cursor: pointer; font-size: 1.1rem;
+      box-shadow: var(--shadow-sm);
+      display: flex; align-items: center; justify-content: center;
+      transition: all var(--transition); color: var(--color-ink);
+    }
+    .detail-close:hover { background: var(--color-primary); color: var(--color-on-primary); }
+    .detail-img {
+      width: 100%; aspect-ratio: 16/10;
+      background: linear-gradient(135deg, #e8e8f0 0%, #d5d5e5 100%);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; font-weight: 700; color: var(--color-ink-secondary);
+      opacity: 0.6;
+      border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+      overflow: hidden;
+    }
+    .detail-img img {
+      width: 100%; height: 100%; object-fit: cover;
+    }
+    .detail-body { padding: 24px; }
+    .detail-category {
+      font-size: 0.75rem; color: var(--color-muted);
+      text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px;
+    }
+    .detail-name { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; color: var(--color-ink); }
+    .detail-price {
+      font-size: 1.6rem; font-weight: 700; color: var(--color-accent);
+      margin-bottom: 4px; font-variant-numeric: tabular-nums;
+    }
+    .detail-price .original {
+      font-size: 1rem; color: var(--color-muted); text-decoration: line-through;
+      font-weight: 400; margin-left: 8px; font-variant-numeric: tabular-nums;
+    }
+    .detail-desc { color: var(--color-ink-secondary); line-height: 1.8; margin: 16px 0; font-size: 15px; }
+    .detail-add-btn {
+      width: 100%; padding: 14px 0;
+      background: var(--color-accent); color: var(--color-on-accent);
+      border: none; border-radius: var(--radius-sm);
+      font-family: var(--font-family); font-size: 1rem; font-weight: 700;
+      cursor: pointer; transition: background var(--transition), transform 0.15s ease;
+    }
+    .detail-add-btn:hover { background: var(--color-accent-hover); transform: scale(1.01); }
+    .detail-add-btn:active { transform: scale(0.99); }
+    .detail-add-btn.in-cart { background: var(--color-success); }
+    .detail-add-btn.in-cart:hover { background: #158a3d; }
+
+    /* ===== CHECKOUT SCREEN ===== */
+    .checkout-screen {
+      position: fixed; inset: 0; z-index: 500;
+      background: var(--color-canvas);
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
+    }
+    .checkout-screen.active { transform: translateY(0); }
+    .checkout-container {
+      max-width: 960px; margin: 0 auto; padding: 32px 24px;
+    }
+    .checkout-header {
+      display: flex; align-items: center; gap: 16px; margin-bottom: 32px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid var(--color-border);
+    }
+    .checkout-back {
+      background: none; border: none; font-size: 1.3rem;
+      cursor: pointer; color: var(--color-ink);
+      padding: 8px; border-radius: 50%;
+      transition: background var(--transition);
+    }
+    .checkout-back:hover { background: var(--color-hairline); }
+    .checkout-title { font-size: 1.4rem; font-weight: 700; color: var(--color-ink); }
+
+    .checkout-grid {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 32px;
+      align-items: start;
+    }
+    @media (max-width: 767px) {
+      .checkout-grid { grid-template-columns: 1fr; }
+    }
+
+    .checkout-main { min-width: 0; }
+
+    .form-section { margin-bottom: 28px; }
+    .form-section-title {
+      font-size: 1.05rem; font-weight: 700; margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+      display: flex; align-items: center; gap: 10px;
+      color: var(--color-ink);
+    }
+    .form-section-title .step {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--color-primary); color: var(--color-on-primary);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 0.8rem; font-weight: 700; flex-shrink: 0;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label {
+      display: block; font-size: 0.85rem; font-weight: 600;
+      margin-bottom: 6px; color: var(--color-ink);
+    }
+    .form-group label .required { color: var(--color-accent); }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%; padding: 12px 16px;
+      border: 1.5px solid var(--color-border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font-family); font-size: 0.95rem;
+      color: var(--color-ink); background: var(--color-surface);
+      transition: border-color var(--transition), box-shadow var(--transition);
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none; border-color: var(--color-primary);
+      box-shadow: 0 0 0 3px rgba(26,26,46,0.08);
+    }
+    .form-group input.error, .form-group select.error, .form-group textarea.error {
+      border-color: var(--color-error);
+      box-shadow: 0 0 0 3px rgba(220,38,38,0.08);
+    }
+    .form-error { color: var(--color-error); font-size: 0.8rem; margin-top: 4px; display: none; }
+    .form-error.visible { display: block; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+
+    .delivery-options { display: flex; gap: 12px; flex-wrap: wrap; }
+    .delivery-option {
+      flex: 1; min-width: 140px;
+      padding: 16px; border: 2px solid var(--color-border);
+      border-radius: var(--radius-md); cursor: pointer;
+      text-align: center; transition: all var(--transition);
+      background: var(--color-surface);
+    }
+    .delivery-option:hover {
+      border-color: var(--color-primary);
+      box-shadow: var(--shadow-sm);
+    }
+    .delivery-option.selected {
+      border-color: var(--color-primary);
+      background: rgba(26,26,46,0.04);
+      box-shadow: var(--shadow-sm);
+    }
+    .delivery-option i { font-size: 1.4rem; display: block; margin-bottom: 6px; color: var(--color-ink-secondary); }
+    .delivery-option.selected i { color: var(--color-primary); }
+    .delivery-option .delivery-name { font-weight: 600; font-size: 0.9rem; color: var(--color-ink); }
+    .delivery-option .delivery-price {
+      font-size: 0.8rem; color: var(--color-muted); margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .order-summary {
+      background: var(--color-surface);
+      border-radius: var(--radius-md);
+      padding: 20px;
+      box-shadow: var(--shadow-sm);
+      position: sticky; top: calc(var(--header-height) + 20px);
+    }
+    .order-summary h3 {
+      font-size: 1rem; font-weight: 700; margin-bottom: 14px;
+      color: var(--color-ink);
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--color-border);
+    }
+    .order-summary-item {
+      display: flex; justify-content: space-between;
+      font-size: 0.85rem; margin-bottom: 8px; color: var(--color-ink-secondary);
+    }
+    .order-summary-item .price { font-variant-numeric: tabular-nums; }
+    .order-summary-divider {
+      border-top: 1px dashed var(--color-border);
+      margin: 12px 0;
+    }
+    .order-summary-total {
+      display: flex; justify-content: space-between;
+      font-size: 1.15rem; font-weight: 700;
+      color: var(--color-ink);
+    }
+    .order-summary-total .amount {
+      color: var(--color-accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .submit-order-btn {
+      width: 100%; padding: 16px 0;
+      background: var(--color-accent); color: var(--color-on-accent);
+      border: none; border-radius: var(--radius-sm);
+      font-family: var(--font-family); font-size: 1.1rem; font-weight: 700;
+      cursor: pointer; transition: background var(--transition), transform 0.15s ease;
+    }
+    .submit-order-btn:hover { background: var(--color-accent-hover); transform: scale(1.01); }
+    .submit-order-btn:active { transform: scale(0.99); }
+    .submit-order-btn:disabled { background: var(--color-border); cursor: not-allowed; transform: none; }
+    .submit-order-btn.loading { pointer-events: none; opacity: 0.8; }
+
+    /* ===== ORDER CONFIRMATION ===== */
+    .confirmation-screen {
+      position: fixed; inset: 0; z-index: 600;
+      background: var(--color-surface);
+      transform: translateY(100%);
+      transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      overflow-y: auto;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .confirmation-screen.active { transform: translateY(0); }
+    .confirmation-content { text-align: center; padding: 40px 24px; max-width: 480px; }
+    .confirmation-icon {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: var(--color-success); color: var(--color-on-accent);
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 2.5rem; margin-bottom: 20px;
+      box-shadow: var(--shadow-md);
+    }
+    .confirmation-content h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 8px; color: var(--color-ink); }
+    .confirmation-content .order-id {
+      font-size: 0.9rem; color: var(--color-muted); margin-bottom: 20px;
+    }
+    .confirmation-content .order-id strong { color: var(--color-ink); }
+    .confirmation-details {
+      background: var(--color-canvas); border-radius: var(--radius-md);
+      padding: 20px; text-align: left; margin-bottom: 24px;
+    }
+    .confirmation-details .row {
+      display: flex; justify-content: space-between;
+      padding: 6px 0; font-size: 0.9rem; color: var(--color-ink-secondary);
+    }
+    .confirmation-details .row.total {
+      font-weight: 700; font-size: 1rem; color: var(--color-ink);
+      border-top: 1px dashed var(--color-border);
+      margin-top: 6px; padding-top: 10px;
+    }
+    .confirmation-details .row.total .val {
+      color: var(--color-accent); font-variant-numeric: tabular-nums;
+    }
+    .back-home-btn {
+      padding: 14px 40px; background: var(--color-primary); color: var(--color-on-primary);
+      border: none; border-radius: var(--radius-full); font-family: var(--font-family);
+      font-size: 1rem; font-weight: 600; cursor: pointer;
+      transition: background var(--transition), transform 0.15s ease;
+    }
+    .back-home-btn:hover { background: var(--color-primary-hover); transform: scale(1.02); }
+    .back-home-btn:active { transform: scale(0.98); }
+
+    /* ===== FOOTER ===== */
+    .footer {
+      background: var(--color-surface-dark); color: var(--color-hairline);
+      text-align: center; padding: 32px 24px; margin-top: 48px;
+      font-size: 0.85rem;
+    }
+    .footer a { color: var(--color-accent); text-decoration: none; }
+    .footer a:hover { text-decoration: underline; }
+
+    /* ===== TOAST ===== */
+    .toast {
+      position: fixed; bottom: 32px; left: 50%; transform: translateX(-50%) translateY(100px);
+      background: var(--color-surface-dark); color: var(--color-on-primary);
+      padding: 14px 28px; border-radius: var(--radius-full);
+      font-family: var(--font-family); font-size: 0.9rem; font-weight: 600;
+      z-index: 1000; box-shadow: var(--shadow-lg);
+      transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      display: flex; align-items: center; gap: 8px;
+    }
+    .toast.active { transform: translateX(-50%) translateY(0); }
+    .toast.success { background: var(--color-success); }
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width: 1023px) {
+      .product-grid { grid-template-columns: repeat(3, 1fr); gap: 16px; }
+    }
+    @media (max-width: 767px) {
+      .product-grid { grid-template-columns: repeat(2, 1fr); gap: 12px; }
+      .main-container { padding: 20px 16px; }
+      .cart-sidebar { width: 100vw; border-radius: 0; }
+      .cart-footer { border-radius: 0; }
+      .form-row { grid-template-columns: 1fr; }
+      .detail-modal { padding: 12px; }
+      .detail-content { max-height: 95vh; }
+      .detail-body { padding: 16px; }
+      .detail-name { font-size: 1.25rem; }
+      .detail-price { font-size: 1.3rem; }
+      .header { padding: 0 16px; }
+      .category-bar { padding: 0 16px; }
+      .checkout-container { padding: 20px 16px; }
+      .order-summary { position: static; }
+    }
+    @media (max-width: 400px) {
+      .product-grid { grid-template-columns: 1fr 1fr; gap: 10px; }
+      .product-info { padding: 10px; }
+      .product-name { font-size: 14px; }
+      .add-to-cart-btn { font-size: 0.8rem; padding: 8px 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="header-logo" onclick="location.reload()">NEU<span>XA</span></div>
+    <div class="header-actions">
+      <button class="cart-btn" onclick="openCart()" aria-label="開啟購物車">
+        <i class="fa-solid fa-cart-shopping"></i>
+        <span class="cart-badge" id="cartBadge" style="display:none">0</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- CATEGORY FILTERS -->
+  <nav class="category-bar">
+    <div class="category-list" id="categoryList"></div>
+  </nav>
+
+  <!-- MAIN CONTENT -->
+  <main class="main-container">
+    <div class="section-title">
+      全部商品 <span class="product-count" id="productCount"></span>
+    </div>
+    <div class="product-grid" id="productGrid"></div>
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <p>© 2025 <a href="#">NEUXA</a> Store. All rights reserved.</p>
+    <p style="margin-top:4px;opacity:0.6;">質感生活選物 · 台灣出貨</p>
+  </footer>
+
+  <!-- OVERLAY (shared) -->
+  <div class="overlay" id="overlay" onclick="closeAll()"></div>
+
+  <!-- CART SIDEBAR -->
+  <aside class="cart-sidebar" id="cartSidebar">
+    <div class="cart-header">
+      <h2><i class="fa-solid fa-bag-shopping"></i> 購物車</h2>
+      <button class="cart-close" onclick="closeCart()"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer" id="cartFooter"></div>
+  </aside>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div class="detail-modal" id="detailModal">
+    <div class="detail-backdrop" onclick="closeDetail()"></div>
+    <div class="detail-content" id="detailContent"></div>
+  </div>
+
+  <!-- CHECKOUT SCREEN -->
+  <div class="checkout-screen" id="checkoutScreen">
+    <div class="checkout-container">
+      <div class="checkout-header">
+        <button class="checkout-back" onclick="closeCheckout()"><i class="fa-solid fa-arrow-left"></i></button>
+        <h1 class="checkout-title">結帳</h1>
+      </div>
+      <form id="checkoutForm" onsubmit="handleSubmitOrder(event)" novalidate>
+        <div class="checkout-grid">
+          <!-- Left column: form fields -->
+          <div class="checkout-main">
+            <!-- Customer Info -->
+            <div class="form-section">
+              <div class="form-section-title"><span class="step">1</span> 訂購人資訊</div>
+              <div class="form-group">
+                <label for="name">姓名 <span class="required">*</span></label>
+                <input type="text" id="name" placeholder="請輸入您的姓名" required>
+                <div class="form-error" id="nameError"></div>
+              </div>
+              <div class="form-row">
+                <div class="form-group">
+                  <label for="phone">電話 <span class="required">*</span></label>
+                  <input type="tel" id="phone" placeholder="0912-345-678" required>
+                  <div class="form-error" id="phoneError"></div>
+                </div>
+                <div class="form-group">
+                  <label for="email">Email <span class="required">*</span></label>
+                  <input type="email" id="email" placeholder="your@email.com" required>
+                  <div class="form-error" id="emailError"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Delivery -->
+            <div class="form-section">
+              <div class="form-section-title"><span class="step">2</span> 運送方式</div>
+              <div class="delivery-options" id="deliveryOptions">
+                <div class="delivery-option selected" data-delivery="home" data-price="60" onclick="selectDelivery(this)">
+                  <i class="fa-solid fa-truck"></i>
+                  <div class="delivery-name">宅配到府</div>
+                  <div class="delivery-price">NT$60</div>
+                </div>
+                <div class="delivery-option" data-delivery="cvs" data-price="40" onclick="selectDelivery(this)">
+                  <i class="fa-solid fa-store"></i>
+                  <div class="delivery-name">超商取貨</div>
+                  <div class="delivery-price">NT$40</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Address -->
+            <div class="form-section">
+              <div class="form-section-title"><span class="step">3</span> 收件資訊</div>
+              <div class="form-group">
+                <label for="address">地址 <span class="required">*</span></label>
+                <input type="text" id="address" placeholder="請輸入收件地址" required>
+                <div class="form-error" id="addressError"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right column: order summary -->
+          <div class="checkout-sidebar">
+            <div class="order-summary" id="orderSummary"></div>
+            <button type="submit" class="submit-order-btn" id="submitBtn" style="margin-top:16px;">
+              <i class="fa-solid fa-lock"></i> 確認送出訂單
+            </button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ORDER CONFIRMATION SCREEN -->
+  <div class="confirmation-screen" id="confirmationScreen">
+    <div class="confirmation-content">
+      <div class="confirmation-icon"><i class="fa-solid fa-check"></i></div>
+      <h2>訂購成功！</h2>
+      <p class="order-id">訂單編號：<strong id="confirmOrderId"></strong></p>
+      <div class="confirmation-details" id="confirmDetails"></div>
+      <button class="back-home-btn" onclick="resetToHome()">回到首頁繼續購物</button>
+    </div>
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ==================== PRODUCT DATA ====================
+    // 編輯此陣列即可更新所有商品
+    const products = [
+      {
+        id: 1,
+        name: '經典素面短Tee',
+        category: '服飾',
+        price: 590,
+        originalPrice: 790,
+        description: '100% 純棉材質，親膚透氣。經典圓領設計，版型寬鬆舒適，適合日常穿搭。多色可選。',
+        image: null, // 可替換為圖片 URL
+        tag: '熱賣',
+      },
+      {
+        id: 2,
+        name: '修身直筒牛仔褲',
+        category: '服飾',
+        price: 1280,
+        originalPrice: 1680,
+        description: '日本丹寧布料，修身不緊繃。經典五口袋設計，百搭任何上衣。',
+        image: null,
+      },
+      {
+        id: 3,
+        name: '輕量防風外套',
+        category: '服飾',
+        price: 1980,
+        originalPrice: 2580,
+        description: '防風防潑水面料，輕盈可收納。YKK拉鍊，透氣內裡，適合春夏季節。',
+        image: null,
+        tag: '新品',
+      },
+      {
+        id: 4,
+        name: '帆布手提托特包',
+        category: '配件',
+        price: 890,
+        originalPrice: null,
+        description: '厚磅帆布材質，大容量設計。可裝筆電、書籍等日常用品，文青必備。',
+        image: null,
+      },
+      {
+        id: 5,
+        name: '極簡設計腕錶',
+        category: '配件',
+        price: 2580,
+        originalPrice: 3280,
+        description: '日本機芯，藍寶石玻璃鏡面。義大利真皮錶帶，簡約錶盤設計。',
+        image: null,
+      },
+      {
+        id: 6,
+        name: '復古飛行員墨鏡',
+        category: '配件',
+        price: 1280,
+        originalPrice: null,
+        description: 'UV400 防護，金屬框架。經典飛行員造型，附收納盒與擦拭布。',
+        image: null,
+      },
+      {
+        id: 7,
+        name: '輕量慢跑鞋',
+        category: '鞋子',
+        price: 2280,
+        originalPrice: 2980,
+        description: 'EVA 緩震中底，透氣網布鞋面。輕量設計，適合日常運動與穿搭。',
+        image: null,
+        tag: '熱賣',
+      },
+      {
+        id: 8,
+        name: '經典皮革樂福鞋',
+        category: '鞋子',
+        price: 3280,
+        originalPrice: null,
+        description: '頭層牛皮，手工縫製。橡膠大底防滑耐磨，正式休閒皆宜。',
+        image: null,
+      },
+      {
+        id: 9,
+        name: '香氛大豆蠟燭禮盒',
+        category: '生活',
+        price: 780,
+        originalPrice: 980,
+        description: '天然大豆蠟，法國進口香精。三入禮盒組（薰衣草/白茶/檀香），燃燒時間約40小時。',
+        image: null,
+      },
+      {
+        id: 10,
+        name: '手工陶瓷馬克杯',
+        category: '生活',
+        price: 450,
+        originalPrice: null,
+        description: '職人手作，每個杯款獨一無二。容量 350ml，適合咖啡與茶。',
+        image: null,
+      },
+      {
+        id: 11,
+        name: '桌上迷你多肉盆栽',
+        category: '生活',
+        price: 350,
+        originalPrice: 450,
+        description: '陶瓷盆器搭配精選多肉植物。好照顧，適合辦公室與居家裝飾。',
+        image: null,
+        tag: '新品',
+      },
+      {
+        id: 12,
+        name: '羊毛混紡毛帽',
+        category: '配件',
+        price: 680,
+        originalPrice: 890,
+        description: '羊毛混紡材質，保暖柔軟。經典羅紋織法，冬季必備單品。',
+        image: null,
+      },
+    ];
+
+    // ==================== STATE ====================
+    let cart = [];
+    let currentCategory = '全部';
+    let currentDelivery = { method: 'home', price: 60, name: '宅配到府' };
+
+    // ==================== CART LOGIC (localStorage) ====================
+    function loadCart() {
+      try {
+        const saved = localStorage.getItem('neuxa_cart');
+        if (saved) cart = JSON.parse(saved);
+      } catch (e) {
+        cart = [];
+      }
+    }
+
+    function saveCart() {
+      localStorage.setItem('neuxa_cart', JSON.stringify(cart));
+      updateCartBadge();
+    }
+
+    function getCartTotal() {
+      return cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+    }
+
+    function getCartCount() {
+      return cart.reduce((sum, item) => sum + item.qty, 0);
+    }
+
+    function addToCart(productId, qty = 1) {
+      const product = products.find(p => p.id === productId);
+      if (!product) return;
+      const existing = cart.find(item => item.id === productId);
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        cart.push({
+          id: product.id,
+          name: product.name,
+          price: product.price,
+          image: product.image,
+          qty: qty,
+        });
+      }
+      saveCart();
+      showToast(`${product.name} 已加入購物車`, 'success');
+      pulseBadge();
+    }
+
+    function removeFromCart(productId) {
+      cart = cart.filter(item => item.id !== productId);
+      saveCart();
+      renderCart();
+    }
+
+    function updateQty(productId, newQty) {
+      if (newQty < 1) {
+        removeFromCart(productId);
+        return;
+      }
+      const item = cart.find(item => item.id === productId);
+      if (item) {
+        item.qty = newQty;
+        saveCart();
+        renderCart();
+      }
+    }
+
+    function clearCart() {
+      cart = [];
+      saveCart();
+    }
+
+    function isInCart(productId) {
+      return cart.some(item => item.id === productId);
+    }
+
+    // ==================== UI HELPERS ====================
+    function formatPrice(price) {
+      return 'NT$' + price.toLocaleString();
+    }
+
+    function showToast(msg, type = '') {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.className = 'toast ' + type + ' active';
+      clearTimeout(toast._timeout);
+      toast._timeout = setTimeout(() => {
+        toast.classList.remove('active');
+      }, 2200);
+    }
+
+    function pulseBadge() {
+      const badge = document.getElementById('cartBadge');
+      badge.classList.add('pulse');
+      setTimeout(() => badge.classList.remove('pulse'), 350);
+    }
+
+    function updateCartBadge() {
+      const count = getCartCount();
+      const badge = document.getElementById('cartBadge');
+      if (count > 0) {
+        badge.style.display = 'flex';
+        badge.textContent = count > 99 ? '99+' : count;
+      } else {
+        badge.style.display = 'none';
+      }
+    }
+
+    function getProductImageHTML(product) {
+      if (product.image) {
+        return `<img src="${product.image}" alt="${product.name}" style="width:100%;height:100%;object-fit:cover;">`;
+      }
+      return `<div class="img-text">${product.name.substring(0, 8)}</div>`;
+    }
+
+    // ==================== RENDER PRODUCTS ====================
+    function getFilteredProducts() {
+      if (currentCategory === '全部') return products;
+      return products.filter(p => p.category === currentCategory);
+    }
+
+    function renderProducts() {
+      const filtered = getFilteredProducts();
+      const grid = document.getElementById('productGrid');
+      document.getElementById('productCount').textContent = `(${filtered.length} 件商品)`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty-state"><i class="fa-solid fa-box-open"></i><p>此分類尚無商品</p></div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(p => {
+        const inCart = isInCart(p.id);
+        return `
+          <article class="product-card" onclick="openDetail(${p.id})">
+            <div class="product-img">
+              ${getProductImageHTML(p)}
+              ${p.tag ? `<span class="product-tag">${p.tag}</span>` : ''}
+            </div>
+            <div class="product-info">
+              <div class="product-category">${p.category}</div>
+              <div class="product-name">${p.name}</div>
+              <div class="product-price">
+                ${formatPrice(p.price)}
+                ${p.originalPrice ? `<span class="original">${formatPrice(p.originalPrice)}</span>` : ''}
+              </div>
+              <button class="add-to-cart-btn ${inCart ? 'in-cart' : ''}"
+                      onclick="event.stopPropagation(); addToCart(${p.id})">
+                <i class="fa-solid ${inCart ? 'fa-check' : 'fa-cart-plus'}"></i>
+                ${inCart ? '已加入購物車' : '加入購物車'}
+              </button>
+            </div>
+          </article>`;
+      }).join('');
+    }
+
+    // ==================== CATEGORY FILTERS ====================
+    function renderCategories() {
+      const categories = ['全部', ...new Set(products.map(p => p.category))];
+      const list = document.getElementById('categoryList');
+      list.innerHTML = categories.map(cat =>
+        `<button class="category-btn${cat === currentCategory ? ' active' : ''}"
+                 onclick="filterCategory('${cat}')">${cat}</button>`
+      ).join('');
+    }
+
+    function filterCategory(cat) {
+      currentCategory = cat;
+      renderCategories();
+      renderProducts();
+    }
+
+    // ==================== PRODUCT DETAIL MODAL ====================
+    function openDetail(productId) {
+      const p = products.find(p => p.id === productId);
+      if (!p) return;
+      const inCart = isInCart(p.id);
+
+      document.getElementById('detailContent').innerHTML = `
+        <button class="detail-close" onclick="closeDetail()"><i class="fa-solid fa-xmark"></i></button>
+        <div class="detail-img">${getProductImageHTML(p)}</div>
+        <div class="detail-body">
+          <div class="detail-category">${p.category} ${p.tag ? '· ' + p.tag : ''}</div>
+          <div class="detail-name">${p.name}</div>
+          <div class="detail-price">
+            ${formatPrice(p.price)}
+            ${p.originalPrice ? `<span class="original">${formatPrice(p.originalPrice)}</span>` : ''}
+          </div>
+          <p class="detail-desc">${p.description}</p>
+          <button class="detail-add-btn ${inCart ? 'in-cart' : ''}" onclick="addToCart(${p.id}); closeDetail();">
+            <i class="fa-solid ${inCart ? 'fa-check' : 'fa-cart-plus'}"></i>
+            ${inCart ? '已加入購物車 — 再加一件' : '加入購物車'}
+          </button>
+        </div>`;
+      document.getElementById('detailModal').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetail() {
+      document.getElementById('detailModal').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    // ==================== CART SIDEBAR ====================
+    function openCart() {
+      renderCart();
+      document.getElementById('cartSidebar').classList.add('active');
+      document.getElementById('overlay').classList.add('active');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeCart() {
+      document.getElementById('cartSidebar').classList.remove('active');
+      document.getElementById('overlay').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function renderCart() {
+      const itemsEl = document.getElementById('cartItems');
+      const footerEl = document.getElementById('cartFooter');
+
+      if (cart.length === 0) {
+        itemsEl.innerHTML = `
+          <div class="cart-empty">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <p>購物車是空的</p>
+            <button class="browse-btn" onclick="closeCart()">繼續購物</button>
+          </div>`;
+        footerEl.innerHTML = '';
+        return;
+      }
+
+      itemsEl.innerHTML = cart.map(item => `
+        <div class="cart-item">
+          <div class="cart-item-img">${item.image ? `<img src="${item.image}" alt="${item.name}" style="width:100%;height:100%;object-fit:cover;">` : item.name.substring(0, 4)}</div>
+          <div class="cart-item-details">
+            <div class="cart-item-name">${item.name}</div>
+            <div class="cart-item-price">${formatPrice(item.price)}</div>
+            <div class="cart-item-actions">
+              <div class="qty-control">
+                <button class="qty-btn" onclick="updateQty(${item.id}, ${item.qty - 1})">−</button>
+                <span class="qty-value">${item.qty}</span>
+                <button class="qty-btn" onclick="updateQty(${item.id}, ${item.qty + 1})">+</button>
+              </div>
+              <button class="remove-btn" onclick="removeFromCart(${item.id})">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+        </div>`).join('');
+
+      const subtotal = getCartTotal();
+      footerEl.innerHTML = `
+        <div class="cart-summary">
+          <span>小計</span><span>${formatPrice(subtotal)}</span>
+        </div>
+        <div class="cart-summary total">
+          <span>總計</span><span class="amount">${formatPrice(subtotal)}</span>
+        </div>
+        <button class="checkout-btn" onclick="openCheckout()">
+          <i class="fa-solid fa-credit-card"></i> 前往結帳
+        </button>`;
+    }
+
+    // ==================== CHECKOUT ====================
+    function openCheckout() {
+      if (cart.length === 0) {
+        showToast('購物車是空的，請先加入商品');
+        return;
+      }
+      document.getElementById('checkoutScreen').classList.add('active');
+      document.body.style.overflow = 'hidden';
+      renderOrderSummary();
+    }
+
+    function closeCheckout() {
+      document.getElementById('checkoutScreen').classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    function selectDelivery(el) {
+      document.querySelectorAll('.delivery-option').forEach(o => o.classList.remove('selected'));
+      el.classList.add('selected');
+      currentDelivery = {
+        method: el.dataset.delivery,
+        price: parseInt(el.dataset.price),
+        name: el.dataset.delivery === 'home' ? '宅配到府' : '超商取貨',
+      };
+      renderOrderSummary();
+    }
+
+    function renderOrderSummary() {
+      const subtotal = getCartTotal();
+      const deliveryFee = currentDelivery.price;
+      const total = subtotal + deliveryFee;
+
+      document.getElementById('orderSummary').innerHTML = `
+        <h3><i class="fa-solid fa-receipt"></i> 訂單摘要</h3>
+        ${cart.map(item => `
+          <div class="order-summary-item">
+            <span>${item.name} × ${item.qty}</span>
+            <span class="price">${formatPrice(item.price * item.qty)}</span>
+          </div>`).join('')}
+        <div class="order-summary-divider"></div>
+        <div class="order-summary-item">
+          <span>運費（${currentDelivery.name}）</span>
+          <span class="price">${formatPrice(deliveryFee)}</span>
+        </div>
+        <div class="order-summary-total">
+          <span>應付總額</span>
+          <span class="amount">${formatPrice(total)}</span>
+        </div>`;
+    }
+
+    function handleSubmitOrder(e) {
+      e.preventDefault();
+      if (!validateForm()) return;
+
+      const btn = document.getElementById('submitBtn');
+      btn.disabled = true;
+      btn.classList.add('loading');
+      btn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> 處理中...';
+
+      const formData = {
+        name: document.getElementById('name').value.trim(),
+        phone: document.getElementById('phone').value.trim(),
+        email: document.getElementById('email').value.trim(),
+        address: document.getElementById('address').value.trim(),
+        delivery: currentDelivery,
+        items: cart.map(item => ({
+          id: item.id,
+          name: item.name,
+          price: item.price,
+          qty: item.qty,
+        })),
+        subtotal: getCartTotal(),
+        deliveryFee: currentDelivery.price,
+        total: getCartTotal() + currentDelivery.price,
+      };
+
+      // POST to /api/order
+      fetch('/api/order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(formData),
+      })
+        .then(async res => {
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) throw new Error(data.message || '訂單提交失敗，請稍後再試');
+          return data;
+        })
+        .then(data => {
+          showConfirmation(data.orderId || generateOrderId());
+          clearCart();
+        })
+        .catch(err => {
+          btn.disabled = false;
+          btn.classList.remove('loading');
+          btn.innerHTML = '<i class="fa-solid fa-lock"></i> 確認送出訂單';
+          showToast(err.message || '無法連線至伺服器', '');
+        });
+    }
+
+    function generateOrderId() {
+      const ts = Date.now().toString(36).toUpperCase();
+      const rand = Math.random().toString(36).substring(2, 6).toUpperCase();
+      return `NX-${ts}-${rand}`;
+    }
+
+    function showConfirmation(orderId) {
+      document.getElementById('checkoutScreen').classList.remove('active');
+
+      // Snapshot cart data before it gets cleared by the caller
+      const checkoutData = {
+        items: [...cart],
+        subtotal: getCartTotal(),
+        deliveryFee: currentDelivery.price,
+        total: getCartTotal() + currentDelivery.price,
+        delivery: currentDelivery,
+      };
+
+      document.getElementById('confirmOrderId').textContent = orderId;
+      document.getElementById('confirmDetails').innerHTML = `
+        <div style="margin-bottom:12px;">
+          ${checkoutData.items.map(i => `
+            <div class="row"><span>${i.name} × ${i.qty}</span><span>${formatPrice(i.price * i.qty)}</span></div>
+          `).join('')}
+        </div>
+        <div class="row"><span>運費（${checkoutData.delivery.name}）</span><span>${formatPrice(checkoutData.deliveryFee)}</span></div>
+        <div class="row total"><span>應付總額</span><span class="val">${formatPrice(checkoutData.total)}</span></div>`;
+
+      document.getElementById('confirmationScreen').classList.add('active');
+    }
+
+    function resetToHome() {
+      document.getElementById('confirmationScreen').classList.remove('active');
+      document.body.style.overflow = '';
+      renderProducts();
+      updateCartBadge();
+    }
+
+    // ==================== FORM VALIDATION ====================
+    function validateForm() {
+      let valid = true;
+      const errors = {
+        name: '', phone: '', email: '', address: '',
+      };
+
+      const name = document.getElementById('name').value.trim();
+      if (!name) { errors.name = '請輸入姓名'; valid = false; }
+      else if (name.length < 2) { errors.name = '姓名至少2個字'; valid = false; }
+
+      const phone = document.getElementById('phone').value.trim();
+      if (!phone) { errors.phone = '請輸入電話'; valid = false; }
+      else if (!/^[\d\-\(\)\s\+]{6,20}$/.test(phone)) { errors.phone = '電話格式不正確'; valid = false; }
+
+      const email = document.getElementById('email').value.trim();
+      if (!email) { errors.email = '請輸入 Email'; valid = false; }
+      else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { errors.email = 'Email 格式不正確'; valid = false; }
+
+      const address = document.getElementById('address').value.trim();
+      if (!address) { errors.address = '請輸入收件地址'; valid = false; }
+      else if (address.length < 5) { errors.address = '請輸入完整地址'; valid = false; }
+
+      // Display errors
+      Object.keys(errors).forEach(field => {
+        const input = document.getElementById(field);
+        const errorEl = document.getElementById(field + 'Error');
+        if (errors[field]) {
+          input.classList.add('error');
+          errorEl.textContent = errors[field];
+          errorEl.classList.add('visible');
+        } else {
+          input.classList.remove('error');
+          errorEl.classList.remove('visible');
+        }
+      });
+
+      if (!valid) {
+        const firstError = document.querySelector('.form-error.visible');
+        if (firstError) firstError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+
+      return valid;
+    }
+
+    // Clear field errors on input
+    document.addEventListener('input', function(e) {
+      if (e.target.closest('#checkoutForm')) {
+        const input = e.target;
+        if (input.id && input.classList.contains('error')) {
+          input.classList.remove('error');
+          const errEl = document.getElementById(input.id + 'Error');
+          if (errEl) errEl.classList.remove('visible');
+        }
+      }
+    });
+
+    // ==================== CLOSE ALL ====================
+    function closeAll() {
+      closeCart();
+      closeDetail();
+    }
+
+    // ==================== KEYBOARD SHORTCUTS ====================
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        if (document.getElementById('detailModal').classList.contains('active')) {
+          closeDetail();
+        } else if (document.getElementById('cartSidebar').classList.contains('active')) {
+          closeCart();
+        } else if (document.getElementById('checkoutScreen').classList.contains('active')) {
+          closeCheckout();
+        }
+      }
+    });
+
+    // ==================== INIT ====================
+    function init() {
+      loadCart();
+      renderCategories();
+      renderProducts();
+      updateCartBadge();
+    }
+
+    init();
+  </script>
+</body>
+</html>
